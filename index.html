@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Fila</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2980b9;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 20px;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 16px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary-color);
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .senha-display {
+            text-align: center;
+            padding: 30px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .senha-numero {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .senha-tipo {
+            font-size: 24px;
+            margin-top: 10px;
+            color: var(--dark-color);
+        }
+        
+        .queue-list {
+            list-style: none;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .queue-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .queue-item:last-child {
+            border-bottom: none;
+        }
+        
+        .queue-item.pending {
+            background-color: #fff9e6;
+        }
+        
+        .queue-item.called {
+            background-color: #e6f7e9;
+        }
+        
+        .queue-item.completed {
+            background-color: #f5f5f5;
+            opacity: 0.7;
+        }
+        
+        .queue-info {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .queue-number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .queue-type {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .queue-status {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-pending {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        
+        .status-called {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .status-completed {
+            background-color: var(--dark-color);
+            color: white;
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .current-ticket {
+            text-align: center;
+            padding: 20px;
+            background-color: var(--light-color);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .current-ticket-number {
+            font-size: 72px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .current-ticket-type {
+            font-size: 24px;
+            margin-top: 10px;
+            color: var(--dark-color);
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .notification.success {
+            background-color: var(--success-color);
+        }
+        
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .admin-controls {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Fila</h1>
+            <p>Solicite sua senha e acompanhe o atendimento</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="user">Solicitar Senha</button>
+            <button class="tab" data-tab="admin">Painel Administrativo</button>
+        </div>
+        
+        <div id="user" class="tab-content active">
+            <div class="card">
+                <h2>Solicitar Nova Senha</h2>
+                <div class="form-group">
+                    <label for="tipoAtendimento">Tipo de Atendimento</label>
+                    <select id="tipoAtendimento">
+                        <option value="normal">Atendimento Normal</option>
+                        <option value="prioritario">Atendimento Prioritário</option>
+                        <option value="exame">Exames</option>
+                    </select>
+                </div>
+                <button id="solicitarSenha" class="btn btn-primary">Solicitar Senha</button>
+            </div>
+            
+            <div id="senhaGerada" class="card senha-display" style="display: none;">
+                <h2>Sua Senha</h2>
+                <div class="senha-numero" id="numeroSenha">A001</div>
+                <div class="senha-tipo" id="tipoSenha">Atendimento Normal</div>
+                <p>Guarde esta senha e aguarde seu atendimento</p>
+            </div>
+            
+            <div class="card">
+                <h2>Fila de Atendimento</h2>
+                <ul id="filaAtual" class="queue-list">
+                    <!-- As senhas serão carregadas aqui -->
+                </ul>
+            </div>
+        </div>
+        
+        <div id="admin" class="tab-content">
+            <div class="card">
+                <h2>Painel Administrativo</h2>
+                
+                <div class="current-ticket">
+                    <h3>Senha Atual</h3>
+                    <div class="current-ticket-number" id="senhaAtual">-</div>
+                    <div class="current-ticket-type" id="tipoAtual">Nenhuma senha sendo atendida</div>
+                </div>
+                
+                <div class="admin-controls">
+                    <button id="chamarProxima" class="btn btn-primary">Chamar Próxima Senha</button>
+                    <button id="atenderSenha" class="btn btn-success" style="display: none;">Atender Senha</button>
+                    <button id="finalizarAtendimento" class="btn btn-warning" style="display: none;">Finalizar Atendimento</button>
+                    <button id="reiniciarSistema" class="btn btn-danger">Reiniciar Sistema</button>
+                </div>
+                
+                <h3>Todas as Senhas</h3>
+                <ul id="todasSenhas" class="queue-list">
+                    <!-- Todas as senhas serão carregadas aqui -->
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Sistema de armazenamento usando localStorage
+        const STORAGE_KEY = 'sistemaFila';
+        
+        // Inicializar dados se não existirem
+        function inicializarDados() {
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                const dadosIniciais = {
+                    senhas: [],
+                    contadores: {
+                        normal: 0,
+                        prioritario: 0,
+                        exame: 0
+                    },
+                    senhaAtual: null,
+                    historico: []
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(dadosIniciais));
+            }
+        }
+        
+        // Obter dados do localStorage
+        function obterDados() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY));
+        }
+        
+        // Salvar dados no localStorage
+        function salvarDados(dados) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
+        }
+        
+        // Gerar nova senha
+        function gerarSenha(tipo) {
+            const dados = obterDados();
+            const prefixo = tipo === 'normal' ? 'N' : tipo === 'prioritario' ? 'P' : 'E';
+            dados.contadores[tipo]++;
+            const numero = dados.contadores[tipo].toString().padStart(3, '0');
+            const senha = {
+                id: Date.now(),
+                numero: prefixo + numero,
+                tipo: tipo,
+                status: 'pendente', // pendente, chamada, atendida
+                timestamp: new Date().toISOString()
+            };
+            
+            dados.senhas.push(senha);
+            salvarDados(dados);
+            
+            return senha;
+        }
+        
+        // Obter próxima senha
+        function obterProximaSenha() {
+            const dados = obterDados();
+            const senhasPendentes = dados.senhas.filter(s => s.status === 'pendente');
+            
+            // Prioridade: prioritário > normal > exame
+            const prioritarias = senhasPendentes.filter(s => s.tipo === 'prioritario');
+            const normais = senhasPendentes.filter(s => s.tipo === 'normal');
+            const exames = senhasPendentes.filter(s => s.tipo === 'exame');
+            
+            if (prioritarias.length > 0) {
+                return prioritarias[0];
+            } else if (normais.length > 0) {
+                return normais[0];
+            } else if (exames.length > 0) {
+                return exames[0];
+            }
+            
+            return null;
+        }
+        
+        // Chamar próxima senha
+        function chamarProximaSenha() {
+            const dados = obterDados();
+            const proxima = obterProximaSenha();
+            
+            if (proxima) {
+                // Atualizar status da senha atual, se houver
+                if (dados.senhaAtual) {
+                    const senhaAtualIndex = dados.senhas.findIndex(s => s.id === dados.senhaAtual.id);
+                    if (senhaAtualIndex !== -1) {
+                        dados.senhas[senhaAtualIndex].status = 'chamada';
+                    }
+                }
+                
+                // Definir nova senha atual
+                dados.senhaAtual = proxima;
+                const senhaIndex = dados.senhas.findIndex(s => s.id === proxima.id);
+                dados.senhas[senhaIndex].status = 'chamada';
+                
+                salvarDados(dados);
+                return proxima;
+            }
+            
+            return null;
+        }
+        
+        // Finalizar atendimento da senha atual
+        function finalizarAtendimento() {
+            const dados = obterDados();
+            
+            if (dados.senhaAtual) {
+                const senhaIndex = dados.senhas.findIndex(s => s.id === dados.senhaAtual.id);
+                if (senhaIndex !== -1) {
+                    dados.senhas[senhaIndex].status = 'atendida';
+                    // Adicionar ao histórico
+                    dados.historico.push({
+                        ...dados.senhas[senhaIndex],
+                        atendimentoFinalizado: new Date().toISOString()
+                    });
+                }
+                
+                dados.senhaAtual = null;
+                salvarDados(dados);
+                return true;
+            }
+            
+            return false;
+        }
+        
+        // Reiniciar sistema
+        function reiniciarSistema() {
+            const dadosIniciais = {
+                senhas: [],
+                contadores: {
+                    normal: 0,
+                    prioritario: 0,
+                    exame: 0
+                },
+                senhaAtual: null,
+                historico: []
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dadosIniciais));
+        }
+        
+        // Mostrar notificação
+        function mostrarNotificacao(mensagem, tipo = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = mensagem;
+            notification.className = `notification ${tipo}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Atualizar interface do usuário
+        function atualizarInterfaceUsuario() {
+            const dados = obterDados();
+            const filaAtual = document.getElementById('filaAtual');
+            
+            // Limpar lista
+            filaAtual.innerHTML = '';
+            
+            // Adicionar senhas pendentes
+            const senhasPendentes = dados.senhas.filter(s => s.status === 'pendente');
+            
+            if (senhasPendentes.length === 0) {
+                filaAtual.innerHTML = '<li class="queue-item">Nenhuma senha na fila</li>';
+            } else {
+                senhasPendentes.forEach(senha => {
+                    const li = document.createElement('li');
+                    li.className = 'queue-item pending';
+                    li.innerHTML = `
+                        <div class="queue-info">
+                            <div class="queue-number">${senha.numero}</div>
+                            <div class="queue-type">${obterNomeTipo(senha.tipo)}</div>
+                        </div>
+                        <div class="queue-status status-pending">Aguardando</div>
+                    `;
+                    filaAtual.appendChild(li);
+                });
+            }
+        }
+        
+        // Atualizar interface do administrador
+        function atualizarInterfaceAdmin() {
+            const dados = obterDados();
+            const todasSenhas = document.getElementById('todasSenhas');
+            const senhaAtualElement = document.getElementById('senhaAtual');
+            const tipoAtualElement = document.getElementById('tipoAtual');
+            const atenderSenhaBtn = document.getElementById('atenderSenha');
+            const finalizarAtendimentoBtn = document.getElementById('finalizarAtendimento');
+            
+            // Atualizar senha atual
+            if (dados.senhaAtual) {
+                senhaAtualElement.textContent = dados.senhaAtual.numero;
+                tipoAtualElement.textContent = obterNomeTipo(dados.senhaAtual.tipo);
+                
+                // Mostrar botões apropriados
+                atenderSenhaBtn.style.display = 'inline-block';
+                finalizarAtendimentoBtn.style.display = 'inline-block';
+            } else {
+                senhaAtualElement.textContent = '-';
+                tipoAtualElement.textContent = 'Nenhuma senha sendo atendida';
+                
+                // Ocultar botões
+                atenderSenhaBtn.style.display = 'none';
+                finalizarAtendimentoBtn.style.display = 'none';
+            }
+            
+            // Atualizar lista de todas as senhas
+            todasSenhas.innerHTML = '';
+            
+            if (dados.senhas.length === 0) {
+                todasSenhas.innerHTML = '<li class="queue-item">Nenhuma senha gerada</li>';
+            } else {
+                dados.senhas.forEach(senha => {
+                    const li = document.createElement('li');
+                    let statusClass = '';
+                    let statusText = '';
+                    
+                    if (senha.status === 'pendente') {
+                        statusClass = 'status-pending';
+                        statusText = 'Aguardando';
+                    } else if (senha.status === 'chamada') {
+                        statusClass = 'status-called';
+                        statusText = 'Chamada';
+                    } else {
+                        statusClass = 'status-completed';
+                        statusText = 'Atendida';
+                    }
+                    
+                    li.className = `queue-item ${senha.status}`;
+                    li.innerHTML = `
+                        <div class="queue-info">
+                            <div class="queue-number">${senha.numero}</div>
+                            <div class="queue-type">${obterNomeTipo(senha.tipo)}</div>
+                            <div class="queue-time">${new Date(senha.timestamp).toLocaleTimeString()}</div>
+                        </div>
+                        <div class="queue-status ${statusClass}">${statusText}</div>
+                    `;
+                    todasSenhas.appendChild(li);
+                });
+            }
+        }
+        
+        // Obter nome do tipo de atendimento
+        function obterNomeTipo(tipo) {
+            switch(tipo) {
+                case 'normal': return 'Atendimento Normal';
+                case 'prioritario': return 'Atendimento Prioritário';
+                case 'exame': return 'Exames';
+                default: return 'Desconhecido';
+            }
+        }
+        
+        // Inicializar a aplicação
+        document.addEventListener('DOMContentLoaded', function() {
+            inicializarDados();
+            atualizarInterfaceUsuario();
+            atualizarInterfaceAdmin();
+            
+            // Abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remover classe active de todas as abas
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba clicada
+                    this.classList.add('active');
+                    document.getElementById(this.dataset.tab).classList.add('active');
+                });
+            });
+            
+            // Solicitar senha
+            document.getElementById('solicitarSenha').addEventListener('click', function() {
+                const tipoAtendimento = document.getElementById('tipoAtendimento').value;
+                const senha = gerarSenha(tipoAtendimento);
+                
+                // Mostrar senha gerada
+                document.getElementById('numeroSenha').textContent = senha.numero;
+                document.getElementById('tipoSenha').textContent = obterNomeTipo(senha.tipo);
+                document.getElementById('senhaGerada').style.display = 'block';
+                
+                // Atualizar interfaces
+                atualizarInterfaceUsuario();
+                atualizarInterfaceAdmin();
+                
+                mostrarNotificacao(`Senha ${senha.numero} gerada com sucesso!`);
+            });
+            
+            // Chamar próxima senha
+            document.getElementById('chamarProxima').addEventListener('click', function() {
+                const senha = chamarProximaSenha();
+                
+                if (senha) {
+                    atualizarInterfaceAdmin();
+                    mostrarNotificacao(`Senha ${senha.numero} chamada para atendimento!`);
+                    
+                    // Simular som de chamada (em um sistema real, seria um áudio)
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance(`Senha ${senha.numero}, dirija-se ao atendimento`);
+                        utterance.lang = 'pt-BR';
+                        speechSynthesis.speak(utterance);
+                    }
+                } else {
+                    mostrarNotificacao('Não há senhas na fila!', 'error');
+                }
+            });
+            
+            // Finalizar atendimento
+            document.getElementById('finalizarAtendimento').addEventListener('click', function() {
+                if (finalizarAtendimento()) {
+                    atualizarInterfaceAdmin();
+                    atualizarInterfaceUsuario();
+                    mostrarNotificacao('Atendimento finalizado com sucesso!');
+                } else {
+                    mostrarNotificacao('Nenhuma senha em atendimento!', 'error');
+                }
+            });
+            
+            // Reiniciar sistema
+            document.getElementById('reiniciarSistema').addEventListener('click', function() {
+                if (confirm('Tem certeza que deseja reiniciar o sistema? Todos os dados serão perdidos.')) {
+                    reiniciarSistema();
+                    atualizarInterfaceUsuario();
+                    atualizarInterfaceAdmin();
+                    mostrarNotificacao('Sistema reiniciado com sucesso!');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
